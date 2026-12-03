@@ -20,6 +20,7 @@ typedef enum
     MMA_NAIVE_KIJ,
     MMA_NAIVE_KJI,
     MMA_SIMD,
+    MMA_OPENBLAS,
     NUM_MMAS,
 } mma_t;
 
