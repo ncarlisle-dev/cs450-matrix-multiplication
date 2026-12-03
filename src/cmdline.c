@@ -17,6 +17,7 @@ static const _cmdline_algo_entry_t _CMDLINE_ALGO_MAP[NUM_MMAS] = {
     { "naive-jki", MMA_NAIVE_JKI, },
     { "naive-kij", MMA_NAIVE_KIJ, },
     { "naive-kji", MMA_NAIVE_KJI, },
+    { "strassen",  MMA_STRASSEN,  },
     { "simd",      MMA_SIMD,      },
     { "openblas", MMA_OPENBLAS, },
 };
