@@ -60,9 +60,10 @@ for the naive algorithm.
 ### Contiguous buffers and zero-copy quadrants
 `mat_t` stores a matrix as an array of row pointers. That layout makes
 sub-matrix views awkward, so `mat_mult_strassen` first copies both inputs into
-flat row-major buffers. All internal routines then take a
-`(pointer, leading dimension)` pair, so a quadrant is just an offset pointer
-(`A12 = A + h`, `A21 = A + h*lda`) and splitting copies nothing.
+flat row-major buffers. All internal routines then take a `(pointer, stride)`
+pair, where the stride is the number of elements between the starts of two
+consecutive rows. A quadrant is just an offset pointer
+(`A12 = A + half`, `A21 = A + half * a_stride`) and splitting copies nothing.
 
 ### Arbitrary sizes (padding)
 The recursion needs an even size at every level above the cutoff. Instead of
@@ -78,8 +79,8 @@ naive kernel, which streams along rows of B and C. In practice the useful
 cutoff is somewhere around 32–128. Benchmark it on your machine.
 
 ### Temporaries
-Each recursive call allocates one `7·h²` buffer for M1..M7. Each product
-allocates its own `h²` temporaries for any operand that is a sum or difference
+Each recursive call allocates one `7·half²` buffer for M1..M7. Each product
+allocates its own `half²` scratch buffers for any operand that is a sum or difference
 (for example, `A11 + A22`). Operands that are a plain quadrant (such as `B11` in
 M2) are passed directly with no copy. Each product owns its temporaries, so
 products can run concurrently. Peak extra memory is O(n²).
