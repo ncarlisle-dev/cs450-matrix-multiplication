@@ -3,9 +3,38 @@
 #include <algorithms/strassen.h>
 #include <algorithms/simd.h>
 #include <algorithms/tiled.h>
+#ifndef USE_OPENBLAS
+#define USE_OPENBLAS 0
+#endif
+
+#if USE_OPENBLAS
 #include <cblas.h>
+#endif
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
+
+#if !USE_OPENBLAS
+
+/*
+ * Built without libopenblas. The entry stays in the table so the algorithm
+ * enum and the lookup tables keep the same shape; asking for it reports why.
+ */
+static void mat_mult_openblas(
+    const mat_t* const mat1,
+    const mat_t* const mat2,
+    const mat_t* const product,
+    const unsigned short num_threads
+)
+{
+    (void)mat1; (void)mat2; (void)product; (void)num_threads;
+    fprintf(stderr,
+        "openblas: not built in. Install libopenblas-dev and rebuild "
+        "with 'make USE_OPENBLAS=1'.\n");
+    abort();
+}
+
+#else
 
 static void mat_mult_openblas(
     const mat_t* const mat1,
@@ -47,6 +76,8 @@ static void mat_mult_openblas(
     free(b);
     free(c);
 }
+
+#endif /* USE_OPENBLAS */
 
 static const mma_callback_t _MMA_CALLBACK_MAP[NUM_MMAS] = {
     [MMA_NAIVE_IJK] = mat_mult_naive_ijk,

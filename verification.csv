@@ -1,0 +1,11 @@
+algorithm,size,threads,max_abs_diff,rel_diff
+naive-ijk,256,16,0,0
+naive-ikj,256,16,0.0625,2.80283e-07
+naive-jik,256,16,0,0
+naive-jki,256,16,0.0625,2.80283e-07
+naive-kij,256,16,0.0625,2.80283e-07
+naive-kji,256,16,0.0625,2.80283e-07
+tiled,256,16,0.0625,2.80283e-07
+simd,256,16,0.0625,2.80283e-07
+strassen,256,16,0.294922,1.32259e-06
+openblas,256,16,0.09375,4.20424e-07

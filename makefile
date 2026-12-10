@@ -29,8 +29,16 @@ else
 	CFLAGS := -Wall -fopenmp -I$(INCLUDE_DIR) -MMD -MP -O$(OPTIMIZATION_LEVEL) $(ARCH_FLAGS) $(CFLAGS_EXTRA)
 endif
 
+# Build the OpenBLAS reference kernel only when cblas.h is actually available,
+# so a machine without libopenblas-dev still compiles every other kernel.
+# Force with USE_OPENBLAS=1 or USE_OPENBLAS=0.
+USE_OPENBLAS ?= $(shell $(CC) -E -include cblas.h -x c /dev/null $(CFLAGS_EXTRA) >/dev/null 2>&1 && echo 1 || echo 0)
+
+CFLAGS  += -DUSE_OPENBLAS=$(USE_OPENBLAS)
 LDFLAGS := -fopenmp
+ifeq ($(USE_OPENBLAS),1)
 LDFLAGS += -Wl,--no-as-needed -lopenblas
+endif
 LDLIBS  := -lm
 
 # begin directives
