@@ -2,6 +2,7 @@
 #include <algorithms/naive.h>
 #include <algorithms/strassen.h>
 #include <algorithms/simd.h>
+#include <algorithms/tiled.h>
 #include <cblas.h>
 #include <stdlib.h>
 #include <string.h>
@@ -57,6 +58,7 @@ static const mma_callback_t _MMA_CALLBACK_MAP[NUM_MMAS] = {
     [MMA_STRASSEN]  = mat_mult_strassen,
     [MMA_SIMD]      = mat_mult_simd,
     [MMA_OPENBLAS] = mat_mult_openblas,
+    [MMA_TILED]    = mat_mult_tiled,
 };
 
 void mat_mult(

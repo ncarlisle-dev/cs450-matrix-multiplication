@@ -20,6 +20,7 @@ static const _cmdline_algo_entry_t _CMDLINE_ALGO_MAP[NUM_MMAS] = {
     { "strassen",  MMA_STRASSEN,  },
     { "simd",      MMA_SIMD,      },
     { "openblas",  MMA_OPENBLAS,  },
+    { "tiled",     MMA_TILED,     },
 };
 
 static mma_t _get_algo_by_key(const char* const key)
