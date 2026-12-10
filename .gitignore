@@ -10,3 +10,9 @@ build/
 
 # misc
 .git
+
+# generated output
+results.csv
+verification.csv
+cachegrind.out.*
+*.tar.gz
