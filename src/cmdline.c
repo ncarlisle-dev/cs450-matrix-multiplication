@@ -19,7 +19,7 @@ static const _cmdline_algo_entry_t _CMDLINE_ALGO_MAP[NUM_MMAS] = {
     { "naive-kji", MMA_NAIVE_KJI, },
     { "strassen",  MMA_STRASSEN,  },
     { "simd",      MMA_SIMD,      },
-    { "openblas", MMA_OPENBLAS, },
+    { "openblas",  MMA_OPENBLAS,  },
 };
 
 static mma_t _get_algo_by_key(const char* const key)
@@ -31,36 +31,79 @@ static mma_t _get_algo_by_key(const char* const key)
     return MMA_INVALID;
 }
 
-char* cmdline_get_args(
+const char* cmdline_algo_name(const mma_t algo)
+{
+    for (int i = 0; i < NUM_MMAS; i++)
+        if (_CMDLINE_ALGO_MAP[i].algo == algo)
+            return _CMDLINE_ALGO_MAP[i].key;
+
+    return "unknown";
+}
+
+const char* cmdline_get_args(
     const int argc,
     const char* const argv[],
     cmdline_args_t* const args
 )
 {
-    // TODO: Add more specific error/help messages
-    // TODO: Add default arguments
-    if (argc != 4)
-        return "Invalid argument count.";
+    /* defaults */
+    args->reps   = 1;
+    args->verify = 0;
 
-    // get algorithm
-    const mma_t algo = _get_algo_by_key(argv[1]);
+    /*
+     * Positional arguments are <algorithm> <size> <threads> [reps]; --verify
+     * may appear anywhere after the program name. Collect the positionals
+     * first so the flag's position does not matter.
+     */
+    const char* positional[4] = { NULL, NULL, NULL, NULL };
+    int positional_count = 0;
+
+    for (int i = 1; i < argc; i++)
+    {
+        if (strcmp(argv[i], "--verify") == 0)
+        {
+            args->verify = 1;
+            continue;
+        }
+
+        if (positional_count >= 4)
+            return "Too many arguments. Usage: <algorithm> <size> <threads> [reps] [--verify]";
+
+        positional[positional_count++] = argv[i];
+    }
+
+    if (positional_count < 3)
+        return "Usage: <algorithm> <size> <threads> [reps] [--verify]";
+
+    /* get algorithm */
+    const mma_t algo = _get_algo_by_key(positional[0]);
 
     if (algo == MMA_INVALID)
         return "Invalid algorithm.";
 
-    // get matrix size
+    /* get matrix size */
     mat_size_t size;
-    if (sscanf(argv[2], "%hu", &size) != 1 || size == 0)
+    if (sscanf(positional[1], "%hu", &size) != 1 || size == 0)
         return "Invalid size.";
-    
-    // get number of threads
+
+    /* get number of threads */
     unsigned short num_threads = 1;
-    if (sscanf(argv[3], "%hu", &num_threads) != 1 || num_threads == 0)
+    if (sscanf(positional[2], "%hu", &num_threads) != 1 || num_threads == 0)
         return "Invalid number of threads.";
 
-    // return args
-    args->mat_size            = size;
-    args->mult_algo           = algo;
-    args->num_threads         = num_threads;
+    /* get repetitions, if given */
+    if (positional_count == 4)
+    {
+        unsigned short reps = 1;
+        if (sscanf(positional[3], "%hu", &reps) != 1 || reps == 0)
+            return "Invalid repetition count.";
+
+        args->reps = reps;
+    }
+
+    /* return args */
+    args->mat_size    = size;
+    args->mult_algo   = algo;
+    args->num_threads = num_threads;
     return NULL;
 }
