@@ -19,10 +19,15 @@ Tuning knobs (compile-time):
 | `STRASSEN_CUTOFF`     | 64      | Block size at or below which the naive kernel is used      |
 | `STRASSEN_TASK_DEPTH` | 2       | Recursion depth up to which sub-products are OpenMP tasks  |
 
-To change them, add e.g. `-DSTRASSEN_CUTOFF=128` to `CFLAGS` in the makefile.
-Don't pass `CFLAGS` on the `make` command line, because that replaces the
-makefile's flags (including `-Iinclude`). Run `make clean` afterwards, because
-the makefile doesn't track flag changes.
+To change them, pass `CFLAGS_EXTRA` on the command line:
+
+```sh
+make clean && make CFLAGS_EXTRA=-DSTRASSEN_CUTOFF=128
+```
+
+Use `CFLAGS_EXTRA`, not `CFLAGS`. Setting `CFLAGS` directly replaces the
+makefile's own flags, including `-Iinclude` and `-fopenmp`. Run `make clean`
+first, because the makefile does not track flag changes.
 
 ## The algorithm
 

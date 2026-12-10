@@ -111,6 +111,16 @@ Runs `make clean`, then builds `CS550_project_<nau-username>.tar.gz`
 containing a single top-level directory of that name with the source only, no
 binaries or compiled output.
 
+## Documentation
+
+| Document | Covers |
+| --- | --- |
+| [docs/naive.md](docs/naive.md) | The six loop orderings, access classification, why `k`-outer parallelizes differently |
+| [docs/tiled.md](docs/tiled.md) | Cache blocking, `collapse(2)`, tile sizing |
+| [docs/simd.md](docs/simd.md) | AVX2 intrinsics, why vectorizing along `j` |
+| [docs/strassen.md](docs/strassen.md) | The seven sub-products, recursion cutoff, task parallelism |
+| [docs/benchmarking.md](docs/benchmarking.md) | Measurement methodology, verification, cache profiling |
+
 ## Layout
 
 ```
