@@ -1,5 +1,5 @@
 # files
-SRCS := main.c matrix.c cmdline.c algorithms/algorithms.c algorithms/naive.c algorithms/simd.c
+SRCS := main.c matrix.c cmdline.c algorithms/algorithms.c algorithms/naive.c algorithms/simd.c algorithms/tiled.c
 OBJS := $(patsubst %.c,%.o,$(SRCS))
 DEPS := $(patsubst %.c,%.d,$(SRCS))
 
